@@ -9,8 +9,9 @@ with optional English translations. It will be playable with buttons or with you
 
 ## Status
 
-**Project setup done.** The page shows the title and there is no gameplay yet. Next is
-Step 2, the game rules, in the [development plan](DEVELOPMENT_PLAN.md).
+**Game rules done.** The rules work and are tested, but they are not connected to the
+page yet, so it still shows only the title. Next is Step 3, the playable screen, in the
+[development plan](DEVELOPMENT_PLAN.md).
 
 ## Documentation
 

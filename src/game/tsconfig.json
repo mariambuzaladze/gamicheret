@@ -1,0 +1,11 @@
+{
+  // Checks the game rules without browser types, so using `document` or `window`
+  // here is an error. Tests are checked by the main tsconfig.json instead.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["."],
+  "exclude": ["*.test.ts"]
+}

@@ -1,7 +1,7 @@
 # Architecture
 
-This describes the intended design. So far only the project setup exists: the tools,
-the title page and the first Georgian text.
+This describes the intended design. So far the project setup and the game rules
+(`game/`) exist. `input/` and the interactive part of `ui/` do not.
 
 ## The main idea
 
@@ -34,7 +34,7 @@ step(state, commands, dt) => { state, events }
 
 - **State** is the current situation: position, speed, where the stop is, whether the
   driver heard you.
-- **Events** are things that just happened, such as `driverHeard` or `stopMissed`. The
+- **Events** are things that just happened, such as `driverHeard` or `rideFinished`. The
   UI uses them for one-off effects like a sound or a speech bubble.
 - **dt** is how many seconds passed. The function is told the time and never reads a
   clock.
@@ -60,7 +60,8 @@ gamicheret/
     │   ├── types.ts     State, Command, GameEvent
     │   ├── config.ts    tunable numbers: speeds, distances, thresholds
     │   ├── step.ts      the rules
-    │   └── step.test.ts
+    │   ├── step.test.ts
+    │   └── tsconfig.json  checks this folder without browser types
     ├── input/           turns player actions into Commands
     │   └── button.ts    (voice.ts joins it later)
     ├── ui/              draws the state
@@ -81,8 +82,8 @@ Folders appear when their first file does, so there are no empty placeholders.
 | `i18n/`  | nothing else in the project |
 | `main.ts`| everything                |
 
-We will have TypeScript help enforce the first rule by compiling `game/` without
-browser types. Writing `document` or `window` there becomes a compile error.
+TypeScript helps enforce the first rule: `src/game/tsconfig.json` checks that folder
+without browser types, so writing `document` or `window` there is a compile error.
 
 ## Technology choices
 
@@ -105,7 +106,7 @@ either change would replace `ui/` only.
 
 - Georgian is the source of truth. `en.ts` must contain exactly the same keys, checked
   by TypeScript, so a missing translation fails the build.
-- The rules emit codes such as `stopMissed`; only the UI turns them into sentences.
+- The rules emit codes such as `tooFar`; only the UI turns them into sentences.
 - Georgian is always shown. English is an optional extra, off by default.
 - Avoid CSS `text-transform: uppercase`. It converts Georgian to Mtavruli capitals,
   which some fonts cannot display.

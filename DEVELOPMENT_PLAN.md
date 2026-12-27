@@ -16,13 +16,14 @@ one starts.
 2. The core challenge is calling out at the right **time** and **loudness**.
 3. One round is one ride to one stop, short enough to replay immediately.
 
-## MVP rules (draft)
+## MVP rules
 
 - The marshrutka drives towards your stop.
 - Hold the button to build up loudness; release to shout.
 - Too quiet: the driver doesn't hear, and you can try again.
 - Heard: the driver brakes, which takes some distance.
 - The result depends on where you end up: too early, at your stop, or too far.
+- Never being heard before the stop is behind you also counts as too far.
 
 Holding the button stands in for volume, so the button game exercises the same rules
 that voice will use.
@@ -48,10 +49,10 @@ build commands all pass. No gameplay.
 
 ### Step 2: game rules, no graphics
 
-- [ ] Confirm the draft MVP rules above
-- [ ] Compile `game/` without browser types, so it cannot depend on the UI
-- [ ] Define state, commands and events
-- [ ] Movement, then hearing, then braking, then the result, each with tests
+- [x] Confirm the draft MVP rules above
+- [x] Compile `game/` without browser types, so it cannot depend on the UI
+- [x] Define state, commands and events
+- [x] Movement, then hearing, then braking, then the result, each with tests
 
 **Done when:** tests play complete rides covering all three results and a shout that is
 too quiet.
