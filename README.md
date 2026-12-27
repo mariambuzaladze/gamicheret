@@ -1,17 +1,23 @@
 # გამიჩერეთ! (Gamicheret!)
 
-A Georgian marshrutka game. You are a passenger, your stop is coming up, and the
-driver will only stop if you call out **„გამიჩერეთ!“** ("Stop for me!") at the right
-moment and loudly enough to be heard.
+A one-minute interactive Georgian comedy sketch. You are standing in a packed yellow
+marshrutka. Call out **„გამიჩერეთ!“** ("Stop for me!"), and then squeeze past grandma, her
+bags and everyone else to the door.
 
-It is designed for phones first and also works on desktop. The game is in Georgian,
-with optional English translations. It will be playable with buttons or with your voice.
+There is one button. It is designed for phones first and also works on desktop. The game
+is in Georgian.
 
 ## Status
 
-**Game rules done.** The rules work and are tested, but they are not connected to the
-page yet, so it still shows only the title. Next is Step 3, the playable screen, in the
-[development plan](DEVELOPMENT_PLAN.md).
+**Playable from beginning to end.** See the [development plan](DEVELOPMENT_PLAN.md) for
+what comes next.
+
+- **Riding:** hold the button to get louder and release it to shout.
+- **Getting out:** the same button now says what you would say or do. Tap to talk, hold to
+  squeeze through, tap quickly to free a caught bag. Close the door gently, or don't.
+- **Keyboard:** Space or Enter is the button.
+
+The ending depends on where you stopped, how you left and what you did to the door.
 
 ## Documentation
 
@@ -20,8 +26,9 @@ page yet, so it still shows only the title. Next is Step 3, the playable screen,
 
 ## Technology
 
-TypeScript, Vite and Vitest, with plain HTML and CSS for the interface. There is no
-UI framework or game engine; ARCHITECTURE.md explains the reasoning.
+TypeScript, Vite and Vitest. The picture is real-time 3D with
+[Three.js](https://threejs.org), the only runtime dependency. Every model and texture is made
+by code, so there are no image files. ARCHITECTURE.md explains the reasoning.
 
 ## Prerequisites
 

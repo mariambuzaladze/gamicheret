@@ -1,113 +1,95 @@
 # Architecture
 
-This describes the intended design. So far the project setup and the game rules
-(`game/`) exist. `input/` and the interactive part of `ui/` do not.
-
 ## The main idea
 
-The game rules never know how the player shouted. A button and a microphone both
-produce the same small message, a **command**:
-
-```ts
-type Command = { type: 'shout'; loudness: number }; // loudness is 0 to 1
-```
-
-That lets us build and balance the whole game with a button, then add voice later
-without touching the rules.
+The game rules never know how the player acted or what the screen looks like. The one
+button produces small messages, called **commands**. The rules answer with a new state and
+a list of **events**. Everything the player sees and reads is a reaction to those.
 
 ```
- button ──────┐
-              ├──> Command ──> game rules ──> new state + events ──> screen, sound
- voice (later)┘                    ^
-                                   └── time passing (dt)
+ button ──> command ──> game rules ──> state + events ──┬──> world   (3D picture)
+                            ^                           ├──> dialogue (who says what)
+                            └── time passing (dt)       └──> ui      (button, bubbles)
 ```
-
-Data flows one way. The screen shows the state but never changes it.
 
 ## Game rules
 
-The heart of the game is one pure function:
-
 ```ts
-step(state, commands, dt) => { state, events }
+stepJourney(state, commands, dt) => { state, events }
 ```
 
-- **State** is the current situation: position, speed, where the stop is, whether the
-  driver heard you.
-- **Events** are things that just happened, such as `driverHeard` or `rideFinished`. The
-  UI uses them for one-off effects like a sound or a speech bubble.
-- **dt** is how many seconds passed. The function is told the time and never reads a
-  clock.
+This function is *pure*: the same inputs always give the same outputs. A test can play a
+whole journey in milliseconds without a browser. Randomness stays outside: `planJourney(random)`
+chooses the stop, the speed and the crowd before the journey starts.
 
-*Pure* means the same inputs always give the same outputs, with no side effects. A test
-can therefore play a full ride in milliseconds without a browser. For the same reason,
-any randomness will come from a seed stored in the state, not from `Math.random()`.
+- **The ride** (`ride.ts`): too quiet is not heard. Far too early is argued about, and the
+  third time the driver stops on the spot. Close to the stop he agrees and stops there. Late
+  shouts stop the van late.
+- **The exit** (`exit.ts`): a list of *beats*, each with a person and an action. Words are
+  tapped, squeezing is held, and letting go slips back. Every beat can always be finished, so
+  nobody gets stuck. Doing nothing for 18 seconds makes the driver leave.
 
-The game advances in **fixed time steps** (for example 1/60 s). If it used the raw time
-between frames, the same shout could succeed on a fast phone and fail on a slow one.
+The game advances in fixed steps of 1/120 s, so it plays the same on slow and fast phones.
 
 ## Project structure
 
-```
-gamicheret/
-├── index.html
-├── package.json
-├── tsconfig.json
-├── public/              static files: icons, later sounds
-└── src/
-    ├── main.ts          connects the parts and runs the loop
-    ├── game/            rules only: no DOM, no translated text
-    │   ├── types.ts     State, Command, GameEvent
-    │   ├── config.ts    tunable numbers: speeds, distances, thresholds
-    │   ├── step.ts      the rules
-    │   ├── step.test.ts
-    │   └── tsconfig.json  checks this folder without browser types
-    ├── input/           turns player actions into Commands
-    │   └── button.ts    (voice.ts joins it later)
-    ├── ui/              draws the state
-    │   ├── render.ts
-    │   └── styles.css
-    └── i18n/            ka.ts, en.ts and a small lookup function
-```
+| Folder | What it does | May import from |
+| --- | --- | --- |
+| `src/game/` | The rules, and `config.ts` with all tunable numbers | nothing |
+| `src/dialogue/` | What everyone says, when, and the endings | `game/` |
+| `src/i18n/` | Labels and signs | `game/` (types) |
+| `src/input/` | The button, and how loudness grows | nothing |
+| `src/world/` | The 3D picture | `game/`, `dialogue/` (types), `i18n/` |
+| `src/ui/` | HTML: button, speech bubbles, ending, share image | all of the above |
+| `src/main.ts` | Connects them and runs the loop | everything |
 
-Folders appear when their first file does, so there are no empty placeholders.
+`src/game/tsconfig.json` checks the rules without browser types, so using `document` there
+is a compile error. Tests sit next to the file they test.
 
-### Dependency rules
+### Inside `world/`
 
-| Folder   | May import from           |
-| -------- | ------------------------- |
-| `game/`  | nothing else in the project |
-| `input/` | `game/` (types only)      |
-| `ui/`    | `game/` (types only), `i18n/` |
-| `i18n/`  | nothing else in the project |
-| `main.ts`| everything                |
+| File | Contents |
+| --- | --- |
+| `kit.ts`, `textures.ts`, `materials.ts` | Shapes, painted patterns and surfaces |
+| `person.ts`, `cast.ts` | How a person is built and moves, and how each character looks |
+| `people.ts` | Who stands where, and how they react to the player |
+| `van.ts`, `vehicles.ts` | The inside of the van, its bags, and vehicles from outside |
+| `street.ts`, `traffic.ts` | Plans the street and moves the cars, without drawing |
+| `city.ts` | Builds the street in 3D |
+| `light.ts` | Evening sun, dust and reflections |
+| `world.ts` | Puts it together. The camera is the player's body |
 
-TypeScript helps enforce the first rule: `src/game/tsconfig.json` checks that folder
-without browser types, so writing `document` or `window` there is a compile error.
+Distances are in metres. The van stays still, facing -z, and the city moves past it. The
+street uses the ride's own `position`, so the picture and the rules always agree about where
+the stop is. Tests check that the stop sign can be seen in time on every street.
+
+The street's light is painted onto its shapes once, and only the inside of the van has real
+lights and shadows. That keeps phones fast. If the picture is still slow, its resolution is
+lowered automatically.
+
+### Adding things
+
+- **A conversation:** add it to `dialogue/chats.ka.ts`.
+- **A joke at the end:** add it to `dialogue/endings.ka.ts`.
+- **A passenger:** add a name to `Passenger` in `game/types.ts`. TypeScript then lists what is
+  missing: their beats, looks and lines. Also add them to `everyone` in `game/plan.ts`.
 
 ## Technology choices
 
 | Choice | Why | Rejected alternative |
 | --- | --- | --- |
-| Web app | One codebase for phone and desktop, opened by link | Native app: two platforms and app stores before we know the game is fun |
-| TypeScript, strict | Catches mistakes early; types document the state | JavaScript |
-| Vite | Dev server with instant reload, and a production build | Hand-made build setup |
-| Vitest | Shares Vite's configuration | Jest: needs separate setup |
-| HTML and CSS | A few moving elements; text and accessibility come free | Phaser or another engine: large, and built for physics and sprites we don't need |
-| No UI framework | One screen, redrawn from one state object | React: adds concepts without solving a current problem |
+| Web app | Opened by a link, on phone and desktop | Native app: app stores before we know it is fun |
+| Three.js | The camera has to push between people, with real light and depth | Flat pictures: the first version used them, and it felt like an arcade game |
+| Models made by code | No downloads, licences or waiting for artwork; one character is a few numbers | AI images or bought models: can still replace these later |
+| TypeScript, Vite, Vitest | Early mistakes, instant reload, one configuration | |
+| No UI framework | One button and one bubble | React |
 
-All of these are development tools. The MVP ships **zero runtime dependencies**.
-
-Revisit the interface choice if we have many screens with complex forms (consider a
-framework) or many animated objects (consider Canvas). Because the rules are separate,
-either change would replace `ui/` only.
+Three.js is most of the download, about 180 kB compressed in total.
 
 ## Languages
 
-- Georgian is the source of truth. `en.ts` must contain exactly the same keys, checked
-  by TypeScript, so a missing translation fails the build.
-- The rules emit codes such as `tooFar`; only the UI turns them into sentences.
-- Georgian is always shown. English is an optional extra, off by default.
+- Georgian is the source of truth, and tests check that no Latin letters slip into it.
+- The rules emit codes such as `notHeard`; only `dialogue/` turns them into sentences.
 - Avoid CSS `text-transform: uppercase`. It converts Georgian to Mtavruli capitals,
   which some fonts cannot display.
 

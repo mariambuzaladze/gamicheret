@@ -12,21 +12,13 @@ one starts.
 
 ## Agreed game design
 
-1. The player is a **passenger**, not the driver.
-2. The core challenge is calling out at the right **time** and **loudness**.
-3. One round is one ride to one stop, short enough to replay immediately.
+1. The player is a **passenger** in an interactive comedy sketch, not an arcade game.
+2. There is **one button**, no menu, no score and no distance counter.
+3. The stop is seen through the **windows**, and grandma helps.
+4. Getting out is an animated scene, not a puzzle, and cannot be failed by a wrong choice.
+5. It takes about a minute and ends with a picture worth sending to a friend.
 
-## MVP rules
-
-- The marshrutka drives towards your stop.
-- Hold the button to build up loudness; release to shout.
-- Too quiet: the driver doesn't hear, and you can try again.
-- Heard: the driver brakes, which takes some distance.
-- The result depends on where you end up: too early, at your stop, or too far.
-- Never being heard before the stop is behind you also counts as too far.
-
-Holding the button stands in for volume, so the button game exercises the same rules
-that voice will use.
+The exact rules are in ARCHITECTURE.md and their numbers in `src/game/config.ts`.
 
 ## Phase 1: button-only MVP
 
@@ -61,19 +53,52 @@ too quiet.
 
 ### Step 3: playable screen
 
-- [ ] Game loop with fixed time steps
-- [ ] Moving marshrutka, stop, and distance remaining
-- [ ] Hold-to-shout button for touch, mouse and keyboard
-- [ ] Result and "play again"
+- [x] Game loop with fixed time steps
+- [x] Moving marshrutka, stop, and distance remaining
+- [x] Hold-to-shout button for touch, mouse and keyboard
+- [x] Result and "play again", with a driver reaction for each ending
+- [x] Visual style: illustrated marshrutka and Tbilisi street
+- [ ] Played on a real phone
 
 **Done when:** a full round can be played on a phone and on a desktop.
 
 **You learn:** game loops, pointer events, rendering from state.
 
-### Step 4: language and feel
+### Step 4: inside the marshrutka
 
-- [ ] Georgian text throughout, with an English toggle that is remembered
-- [ ] Driver reactions, visual style, basic sounds
+- [x] View from inside, standing in the crowd
+- [x] The stop is seen through the windows instead of a counter
+- [x] Longer stop area, and the 5 m cutoff
+- [x] Occasional conversations, some of which hint at the stop
+- [x] Second phase: getting to the door
+- [ ] Played on a real phone
+
+**Done when:** a player can notice the stop, call out and get out without any numbers.
+
+### Step 4b: improvements after the first playtest
+
+- [x] Getting out: clues, explained buttons, progress, feedback, hints, tutorial, retry
+- [x] Every arrangement of people is tested to be winnable, even with mistakes
+- [x] Marshrutka seating: 2 + 1 forward-facing rows and a crowded aisle
+- [x] More forgiving stopping, with perfect and good stops
+- [x] Tbilisi traffic, parked cars, crossings, wires, shops and Soviet blocks
+- [ ] Reviewed, and played on a real phone
+
+### Step 4c: from arcade game to comedy sketch
+
+Replaces the screens and the exit puzzle of steps 3 to 4b.
+
+- [x] Real-time 3D van, characters and Tbilisi street
+- [x] One button for everything
+- [x] Exit scene: talking, squeezing, a caught bag, paying, the door
+- [x] Seven kinds of ending, with a picture to share
+- [ ] Georgian lines reviewed by a native speaker
+- [ ] Reviewed, and played on a real phone
+
+### Step 5: language and feel
+
+- [ ] Optional English text, with a toggle that is remembered
+- [ ] Sound: engine, radio, the shout, the door
 - [ ] Tune the numbers in `config.ts` by playing
 
 **Done when:** someone who has never seen the game can play without being told how.
@@ -82,7 +107,7 @@ This completes the MVP. Decide here whether the game is fun before investing in 
 
 ## Phase 2: voice
 
-### Step 5: experiment on real phones
+### Step 6: experiment on real phones
 
 A throwaway test page, kept out of the game, that answers:
 
@@ -90,17 +115,17 @@ A throwaway test page, kept out of the game, that answers:
 - Can volume detection run at the same time as recognition?
 - How long is the delay?
 
-### Step 6: volume input
+### Step 7: volume input
 
 Loudness from the microphone produces the same `shout` command. Includes calibration
 for quiet and noisy rooms, and clear handling of refused permission.
 
-### Step 7: word recognition
+### Step 8: word recognition
 
-Only if Step 5 shows it works. Otherwise, decide between staying volume-only and using
+Only if Step 6 shows it works. Otherwise, decide between staying volume-only and using
 a speech service, which would need a backend.
 
 ## Later ideas, not scheduled
 
-Several stops and routes, passengers and events, music that drowns you out, different
-driver moods, scores, offline install.
+Several stops and routes, more people to get past, moving through the crowd by hand, music
+that drowns you out, scores, offline install.
