@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  background: #f6c927;
+  color: #1d1d1b;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  /* dvh follows the phone's visible area as the address bar shows and hides. */
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+h1 {
+  margin: 0;
+  /* Scales with the screen, within a minimum and a maximum. */
+  font-size: clamp(2rem, 12vw, 6rem);
+}
